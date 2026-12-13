@@ -1,0 +1,12 @@
+name: Selection Adda tick (battle reminders, mock pushes, results)
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - run: curl -sS -X POST https://selectionkey.com/api/adda-tick --max-time 170 -o /dev/null -w 'http=%{http_code}\n'
