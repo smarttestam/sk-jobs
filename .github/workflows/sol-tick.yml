@@ -1,0 +1,21 @@
+name: Missing solutions tick (no secrets, logs show only counts)
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: sol-tick
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - run: |
+          END=$(( $(date +%s) + 3000 )); BAD=0
+          while [ "$(date +%s)" -lt "$END" ]; do
+            R=$(curl -sS -X POST 'https://selectionkey.com/api/sol-fill?tick=1' --max-time 110 || echo '{}')
+            echo "$R" | jq -c '{made,other,none,all,part,pos,out,wait,error}' 2>/dev/null || true
+            [ "$(echo "$R" | jq -r '.out // 0' 2>/dev/null)" = 1 ] && exit 0
+            if [ "$(echo "$R" | jq -r '.more // 0' 2>/dev/null)" = 1 ]; then BAD=0; else BAD=$((BAD+1)); [ $BAD -gt 4 ] && exit 0; sleep 45; fi
+            sleep 6
+          done
