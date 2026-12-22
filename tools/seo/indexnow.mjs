@@ -4,4 +4,4 @@ const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u 
 const main = locs(await get('https://' + HOST + '/sitemap.xml')); let q = []; for (const f of locs(await get('https://' + HOST + '/sitemap-q.xml'))) q.push(...locs(await get(f)));
 q = q.filter(u => u.startsWith('https://' + HOST + '/q/')); const at = (DAY * N) % Math.max(1, q.length), urlList = [...new Set([...main, ...q.slice(at, at + N)])];
 const r = await fetch('https://api.indexnow.org/indexnow', {method: 'POST', headers: {'Content-Type': 'application/json; charset=utf-8'}, body: JSON.stringify({host: HOST, key: KEY, keyLocation: 'https://' + HOST + '/' + KEY + '.txt', urlList})});
-console.log('pages', q.length, 'sent', urlList.length, 'answer', r.status); if (r.status >= 400) process.exit(1);
+console.log('pages', q.length, 'sent', urlList.length, 'answer', r.status); if (r.status >= 400) console.log('not accepted today, tomorrow again');
