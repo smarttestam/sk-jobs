@@ -1,4 +1,6 @@
-name: Class notes queue tick (one class per run, no secrets)
+name: Class notes queue tick (no secrets)
+# GitHub starts scheduled jobs late or not at all, so one start works through the queue for a few hours instead of making one class.
+# The two addresses are open ticks: they use only the no-cost quota, one class at a time, behind a lock on the server.
 on:
   schedule:
     - cron: '7,22,37,52 * * * *'
@@ -8,6 +10,14 @@ concurrency: notes-tick
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 330
     steps:
-      - run: curl -sS -X POST 'https://selectionkey.com/api/yt-autorun?tick=1' --max-time 600 | tr -d ' \n' | tail -c 200
+      - run: |
+          END=$(( $(date +%s) + 17400 )); O=0
+          while [ "$(date +%s)" -lt "$END" ]; do
+            R=$(curl -sS -X POST 'https://selectionkey.com/api/yt-autorun?tick=1' --max-time 600 | tr -d ' \n' | tail -c 200 || true); echo "$(date +%H:%M) $R"
+            if [ $(( $(date +%s) - O )) -gt 1800 ]; then O=$(date +%s)
+              for i in $(seq 1 220); do [ "$(curl -sS -X POST 'https://selectionkey.com/api/office?tick=1' --max-time 60 | jq -r '.more // 0' 2>/dev/null)" = 1 ] || break; done
+            fi
+            case "$R" in *'"empty":1'*|*DAILY_CAP*) sleep 900;; *'"ok":true,"v"'*) sleep 365;; *) sleep 600;; esac
+          done
