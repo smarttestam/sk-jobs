@@ -1,0 +1,13 @@
+name: Class notes queue tick (one class per run, no secrets)
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: notes-tick
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - run: curl -sS -X POST 'https://selectionkey.com/api/yt-autorun?tick=1' --max-time 600 | tr -d ' \n' | tail -c 200
