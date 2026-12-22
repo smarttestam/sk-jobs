@@ -14,6 +14,8 @@ jobs:
     steps:
       - run: |
           END=$(( $(date +%s) + 17400 )); O=0
+          # one small piece of office work a minute, next to the queue (open tick, no cost, lock on the server)
+          ( while [ "$(date +%s)" -lt "$END" ]; do curl -sS -X POST 'https://selectionkey.com/api/office?work=1' --max-time 40 >/dev/null || true; sleep 66; done ) &
           while [ "$(date +%s)" -lt "$END" ]; do
             R=$(curl -sS -X POST 'https://selectionkey.com/api/yt-autorun?tick=1' --max-time 600 | tr -d ' \n' | tail -c 200 || true); echo "$(date +%H:%M) $R"
             if [ $(( $(date +%s) - O )) -gt 1800 ]; then O=$(date +%s)
