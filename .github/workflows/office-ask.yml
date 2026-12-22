@@ -1,0 +1,28 @@
+name: Does Jarvis understand (made-up numbers, run by hand)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: |
+          T=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=selectionkey-jobsrc" | jq -r .value)
+          while IFS= read -r L; do [ -z "$L" ] && continue
+            R=$(jq -nc --arg t "$L" '{op:"asktest",t:$t,h:[[0,"इंस्पेक्टर ने 1 टेस्ट में गड़बड़ पाई है।"]]}' | curl -sS -X POST https://selectionkey.com/api/office -H "x-gh: $T" -H 'Content-Type: application/json' --data-binary @- --max-time 60)
+            echo "Q| $L"; echo "A| $(echo "$R" | jq -c '.r // .')"; sleep 3
+          done <<'Q'
+          मुझे बताओ इंस्पेक्टर कह रहा है गड़बड़ है तो उससे डिटेल लो
+          वो कौन सा सवाल है जिसमें दिक्कत आ रही है
+          सबसे ज़्यादा किस परीक्षा के हल बाकी हैं
+          तो इसको ठीक करवाओ जल्दी से
+          मुझे एसएससी जीडी का नया थंबनेल चाहिए कल की क्लास के लिए
+          नोट्स क्यों नहीं बन रहे भाई
+          मम्मी खाना लगा दो मैं आ रहा हूँ
+          आज दिल्ली का मौसम कैसा है
+          सबको बुलाओ बात करनी है
+          महीने में कितना पैसा गया एआई में
+          Q
