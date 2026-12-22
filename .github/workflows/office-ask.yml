@@ -12,6 +12,8 @@ jobs:
       - run: |
           T=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=selectionkey-jobsrc" | jq -r .value)
           echo "A| voice $(curl -sS -X POST https://selectionkey.com/api/office -H "x-gh: $T" -H 'Content-Type: application/json' --data-binary '{"op":"asktest","tts":1}' --max-time 40)"
+          for L in 'जार्विस, एसएससी सीजीएल के सारे टेस्ट जाँचो और रिपोर्ट दो।' 'फ़ोल्डर से पीवाईक्यू निकालो और क्लॉड की लिस्ट में डाल दो।' 'आरआरबी एनटीपीसी के कितने सवालों के सॉल्यूशन बाकी हैं?' 'यार वो थंबनेल वाला काम कल तक करवा देना, और टेलीग्राम पे पोस्टर भी डलवा दो।'; do
+            echo "A| said: $L"; echo "A| heard: $(jq -nc --arg t "$L" '{op:"asktest",stt:1,t:$t}' | curl -sS -X POST https://selectionkey.com/api/office -H "x-gh: $T" -H 'Content-Type: application/json' --data-binary @- --max-time 60 | jq -c '.r // .')"; done
           while IFS= read -r L; do [ -z "$L" ] && continue
             R=$(jq -nc --arg t "$L" '{op:"asktest",t:$t,h:[[0,"इंस्पेक्टर ने 1 टेस्ट में गड़बड़ पाई है।"]]}' | curl -sS -X POST https://selectionkey.com/api/office -H "x-gh: $T" -H 'Content-Type: application/json' --data-binary @- --max-time 60)
             echo "Q| $L"; echo "A| $(echo "$R" | jq -c '.r // .')"; sleep 3
