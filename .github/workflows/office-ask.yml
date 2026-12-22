@@ -11,6 +11,7 @@ jobs:
     steps:
       - run: |
           T=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=selectionkey-jobsrc" | jq -r .value)
+          echo "A| voice $(curl -sS -X POST https://selectionkey.com/api/office -H "x-gh: $T" -H 'Content-Type: application/json' --data-binary '{"op":"asktest","tts":1}' --max-time 40)"
           while IFS= read -r L; do [ -z "$L" ] && continue
             R=$(jq -nc --arg t "$L" '{op:"asktest",t:$t,h:[[0,"इंस्पेक्टर ने 1 टेस्ट में गड़बड़ पाई है।"]]}' | curl -sS -X POST https://selectionkey.com/api/office -H "x-gh: $T" -H 'Content-Type: application/json' --data-binary @- --max-time 60)
             echo "Q| $L"; echo "A| $(echo "$R" | jq -c '.r // .')"; sleep 3
