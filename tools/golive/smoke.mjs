@@ -18,6 +18,7 @@ const checks = [
   ['seg.js', '/seg.js', {}, r => r.status == 200],
   ['SSC JE 2026 in engg catalogue', '/tests/m/engg.json', {}, r => r.status == 200],
   ['SSC JE 2026 SVG figure', '/pyq-svg/sscje26/0037ada3b4f8d50f.svg', {}, r => r.status == 200 && /svg/.test(r.headers.get('content-type') || '')],
+  ['bank paper figure (packed)', '/pyq-svg/jp/bk-fp-ibps-po19b-51.svg', {}, r => r.status == 200 && /svg/.test(r.headers.get('content-type') || '')],
   // Step 1 locks (each would cost nothing even if unlocked: bad input / read only)
   ['edu-gen status without token (expects 403)', '/api/edu-gen', {}, r => r.status == 403],
   ['edu-gen POST without token (expects 403)', '/api/edu-gen', {}, r => r.status == 403, '{"cls":"x"}'],
